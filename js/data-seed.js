@@ -1,6 +1,53 @@
 import { getData, saveData } from "./storage.js";
 
+function migrarCiudadesLegacy() {
+  if (getData("ciudades").length > 0) return;
+
+  const eventos = getData("eventos");
+  const nombresUnicos = [
+    ...new Set(
+      eventos
+        .filter((evento) => typeof evento.ciudad === "string" && evento.ciudad)
+        .map((evento) => evento.ciudad),
+    ),
+  ];
+
+  if (nombresUnicos.length === 0) return;
+
+  const ciudadesMigradas = nombresUnicos.map((nombre, index) => ({
+    id: Date.now() + index,
+    codigo: nombre.slice(0, 3).toUpperCase(),
+    nombre,
+  }));
+
+  saveData("ciudades", ciudadesMigradas);
+
+  const eventosMigrados = eventos.map((evento) => {
+    if (typeof evento.ciudad !== "string") return evento;
+
+    const ciudad = ciudadesMigradas.find(
+      (item) => item.nombre === evento.ciudad,
+    );
+    const { ciudad: _legacy, ...resto } = evento;
+
+    return { ...resto, ciudadId: ciudad ? ciudad.id : null };
+  });
+
+  saveData("eventos", eventosMigrados);
+}
+
 export function seedData() {
+  migrarCiudadesLegacy();
+
+  if (getData("ciudades").length === 0) {
+    saveData("ciudades", [
+      { id: 1, codigo: "BOG", nombre: "Bogotá" },
+      { id: 2, codigo: "BAQ", nombre: "Barranquilla" },
+      { id: 3, codigo: "MED", nombre: "Medellín" },
+      { id: 4, codigo: "BGA", nombre: "Bucaramanga" },
+    ]);
+  }
+
   if (getData("categorias").length === 0) {
     saveData("categorias", [
       {
@@ -37,7 +84,7 @@ export function seedData() {
         precio: 85000,
         fecha: "2026-08-15",
         hora: "18:00",
-        ciudad: "Bogotá",
+        ciudadId: 1,
         imagen: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3",
         descripcion: "El festival de rock más grande de la ciudad.",
       },
@@ -49,7 +96,7 @@ export function seedData() {
         precio: 120000,
         fecha: "2026-09-02",
         hora: "20:00",
-        ciudad: "Barranquilla",
+        ciudadId: 2,
         imagen: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f",
         descripcion: "Una noche llena de acordeón y tradición.",
       },
@@ -61,7 +108,7 @@ export function seedData() {
         precio: 150000,
         fecha: "2026-07-25",
         hora: "19:30",
-        ciudad: "Medellín",
+        ciudadId: 3,
         imagen: "https://images.unsplash.com/photo-1459749411177-04a8eb5aad5e",
         descripcion: "Los artistas urbanos más escuchados del momento.",
       },
@@ -73,7 +120,7 @@ export function seedData() {
         precio: 95000,
         fecha: "2026-08-30",
         hora: "19:00",
-        ciudad: "Bucaramanga",
+        ciudadId: 4,
         imagen: "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4",
         descripcion: "Una experiencia pop en vivo para toda la familia.",
       },

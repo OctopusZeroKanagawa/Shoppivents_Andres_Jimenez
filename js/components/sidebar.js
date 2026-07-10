@@ -12,6 +12,7 @@ class SidebarAdmin extends HTMLElement {
             <div id="button-container">
                 <button data-route="dashboard" class="${activo === "dashboard" ? "active" : ""}">Dashboard</button>
                 <button data-route="categories" class="${activo === "categories" ? "active" : ""}">Categorías</button>
+                <button data-route="cities" class="${activo === "cities" ? "active" : ""}">Ciudades</button>
                 <button data-route="events" class="${activo === "events" ? "active" : ""}">Eventos</button>
                 <button data-route="sales" class="${activo === "sales" ? "active" : ""}">Ventas</button>
                 <button id="logout-btn">Cerrar sesión</button>

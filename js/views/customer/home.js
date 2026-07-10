@@ -1,8 +1,6 @@
-import { getCategories } from "../../handlers/adminHandlers.js";
+import { getCategories, getCities } from "../../handlers/adminHandlers.js";
 import { getEventosConCategoria } from "../../handlers/customerHandlers.js";
 import "../../components/eventCard.js";
-
-const CIUDADES = ["Barranquilla", "Bogotá", "Bucaramanga", "Medellín"];
 
 function formatoMoneda(valor) {
     return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(valor || 0);
@@ -20,6 +18,7 @@ export function renderHome() {
     root.className = "view-home";
 
     const categorias = getCategories();
+    const ciudades = getCities();
     const eventos = getEventosConCategoria();
 
     const proximos = [...eventos]
@@ -57,7 +56,7 @@ export function renderHome() {
                 <span>📍</span>
                 <select name="ciudad">
                     <option value="">Ciudad</option>
-                    ${CIUDADES.map((ciudad) => `<option value="${ciudad}">${ciudad}</option>`).join("")}
+                    ${ciudades.map((ciudad) => `<option value="${ciudad.id}">${ciudad.nombre}</option>`).join("")}
                 </select>
             </div>
             <button class="btn-primary" type="submit">Buscar</button>

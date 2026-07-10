@@ -7,6 +7,7 @@ import "./components/cartModal.js";
 import "./views/layouts/adminLayout.js";
 import "./views/admin/dashboard.js";
 import "./views/admin/categories.js";
+import "./views/admin/cities.js";
 import "./views/admin/events.js";
 import "./views/admin/sales.js";
 import { renderHome } from "./views/customer/home.js";
@@ -17,6 +18,7 @@ import { isAuthenticated } from "./auth.js";
 const adminRoutes = {
   "#dashboard": "dashboard-view",
   "#categories": "categories-view",
+  "#cities": "cities-view",
   "#events": "events-view",
   "#sales": "sales-view",
 };

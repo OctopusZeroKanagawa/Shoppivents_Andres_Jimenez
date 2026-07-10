@@ -1,5 +1,5 @@
 import { getData, saveData } from "../storage.js";
-import { getEvents, getCategories } from "./adminHandlers.js";
+import { getEvents, getCategories, getCities } from "./adminHandlers.js";
 
 function normalizar(texto) {
     return (texto || "")
@@ -15,7 +15,7 @@ export function buscarEventos({ texto = "", ciudad = "", categoriaId = "" } = {}
     const palabras = query.split(/\s+/).filter(Boolean);
 
     return getEvents().filter((evento) => {
-        if (ciudad && evento.ciudad !== ciudad) return false;
+        if (ciudad && evento.ciudadId !== Number(ciudad)) return false;
         if (categoriaId && evento.categoriaId !== Number(categoriaId)) return false;
         if (!query) return true;
 
@@ -34,12 +34,22 @@ export function getCategoryById(id) {
     return getCategories().find((categoria) => categoria.id === Number(id)) || null;
 }
 
+export function getCityById(id) {
+    return getCities().find((ciudad) => ciudad.id === Number(id)) || null;
+}
+
 export function getEventosConCategoria() {
     const categorias = getCategories();
+    const ciudades = getCities();
 
     return getEvents().map((evento) => {
         const categoria = categorias.find((item) => item.id === evento.categoriaId);
-        return { ...evento, categoriaNombre: categoria ? categoria.nombre : "Evento" };
+        const ciudad = ciudades.find((item) => item.id === evento.ciudadId);
+        return {
+            ...evento,
+            categoriaNombre: categoria ? categoria.nombre : "Evento",
+            ciudad: ciudad ? ciudad.nombre : ""
+        };
     });
 }
 
@@ -117,7 +127,7 @@ export function crearVenta(cliente) {
         id: Date.now(),
         fecha: new Date().toISOString(),
         cliente,
-        ciudad: items[0].evento.ciudad,
+        ciudad: getCityById(items[0].evento.ciudadId)?.nombre || "Ciudad no especificada",
         items: items.map((item) => ({
             id: item.eventoId,
             nombre: item.evento.nombre,

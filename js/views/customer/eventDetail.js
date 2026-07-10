@@ -1,4 +1,4 @@
-import { getEventById, getCategoryById, agregarAlCarrito } from "../../handlers/customerHandlers.js";
+import { getEventById, getCategoryById, getCityById, agregarAlCarrito } from "../../handlers/customerHandlers.js";
 import { showToast } from "../../components/toast.js";
 
 function formatoMoneda(valor) {
@@ -41,6 +41,7 @@ export function renderEventDetail(id) {
     }
 
     const categoria = evento.categoriaId ? getCategoryById(evento.categoriaId) : null;
+    const ciudad = evento.ciudadId ? getCityById(evento.ciudadId) : null;
 
     root.innerHTML = `
     <section class="section">
@@ -58,7 +59,7 @@ export function renderEventDetail(id) {
                     <div class="event-detail-meta">
                         <div class="event-detail-meta-item">📅 ${formatoFecha(evento.fecha)}</div>
                         <div class="event-detail-meta-item">🕒 ${formatoHora(evento.hora)}</div>
-                        <div class="event-detail-meta-item">📍 ${evento.ciudad || "Ciudad por confirmar"}</div>
+                        <div class="event-detail-meta-item">📍 ${ciudad ? ciudad.nombre : "Ciudad por confirmar"}</div>
                     </div>
 
                     <p class="event-detail-description">${evento.descripcion || "Sin descripción disponible."}</p>

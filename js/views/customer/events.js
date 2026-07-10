@@ -1,14 +1,13 @@
-import { getCategories } from "../../handlers/adminHandlers.js";
+import { getCategories, getCities } from "../../handlers/adminHandlers.js";
 import { buscarEventos } from "../../handlers/customerHandlers.js";
 import "../../components/eventCard.js";
-
-const CIUDADES = ["Barranquilla", "Bogotá", "Bucaramanga", "Medellín"];
 
 export function renderEvents(query) {
     const root = document.createElement("div");
     root.className = "view-events";
 
     const categorias = getCategories();
+    const ciudades = getCities();
     const inicial = {
         texto: query.get("q") || "",
         categoria: query.get("categoria") || "",
@@ -31,7 +30,7 @@ export function renderEvents(query) {
             </select>
             <select id="filter-city">
                 <option value="">Todas las ciudades</option>
-                ${CIUDADES.map((ciudad) => `<option value="${ciudad}" ${ciudad === inicial.ciudad ? "selected" : ""}>${ciudad}</option>`).join("")}
+                ${ciudades.map((ciudad) => `<option value="${ciudad.id}" ${String(ciudad.id) === inicial.ciudad ? "selected" : ""}>${ciudad.nombre}</option>`).join("")}
             </select>
             <button class="btn-ghost" type="button" id="filter-clear">Limpiar</button>
         </div>
@@ -48,6 +47,7 @@ export function renderEvents(query) {
     const selectCiudad = root.querySelector("#filter-city");
 
     const categoriasMap = new Map(categorias.map((categoria) => [categoria.id, categoria.nombre]));
+    const ciudadesMap = new Map(ciudades.map((ciudad) => [ciudad.id, ciudad.nombre]));
     let temporizador = null;
 
     function filtrosActuales() {
@@ -61,7 +61,8 @@ export function renderEvents(query) {
     function renderResultados() {
         const resultados = buscarEventos(filtrosActuales()).map((evento) => ({
             ...evento,
-            categoriaNombre: categoriasMap.get(evento.categoriaId) || "Evento"
+            categoriaNombre: categoriasMap.get(evento.categoriaId) || "Evento",
+            ciudad: ciudadesMap.get(evento.ciudadId) || ""
         }));
 
         conteo.textContent = resultados.length === 0

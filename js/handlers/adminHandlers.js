@@ -74,3 +74,39 @@ export function getSales() {
 export function getSaleById(id) {
     return getData("ventas").find((venta) => venta.id === id);
 }
+
+export function getCities() {
+    return getData("ciudades");
+}
+
+export function createCity({ codigo, nombre }) {
+    const ciudades = getCities();
+
+    const ciudad = {
+        id: Date.now(),
+        codigo,
+        nombre
+    };
+
+    ciudades.push(ciudad);
+    saveData("ciudades", ciudades);
+
+    return ciudad;
+}
+
+export function updateCity(id, { codigo, nombre }) {
+    const ciudades = getCities();
+    const index = ciudades.findIndex((ciudad) => ciudad.id === id);
+
+    if (index === -1) return null;
+
+    ciudades[index] = { ...ciudades[index], codigo, nombre };
+    saveData("ciudades", ciudades);
+
+    return ciudades[index];
+}
+
+export function deleteCity(id) {
+    const ciudades = getCities().filter((ciudad) => ciudad.id !== id);
+    saveData("ciudades", ciudades);
+}

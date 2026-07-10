@@ -1,9 +1,7 @@
-import { getCategories, getEvents, createEvent, updateEvent, deleteEvent } from "../../handlers/adminHandlers.js";
+import { getCategories, getCities, getEvents, createEvent, updateEvent, deleteEvent } from "../../handlers/adminHandlers.js";
 import { openModal, closeModal } from "../../components/modal.js";
 import { showToast } from "../../components/toast.js";
 import "../../components/creationMenu.js";
-
-const CIUDADES = ["Barranquilla", "Bogotá", "Bucaramanga", "Medellín"];
 
 class EventsView extends HTMLElement {
     connectedCallback() {
@@ -14,6 +12,7 @@ class EventsView extends HTMLElement {
 
     render() {
         const categorias = getCategories();
+        const ciudades = getCities();
         const eventos = getEvents().filter((evento) =>
             evento.nombre.toLowerCase().includes(this.busqueda.toLowerCase())
         );
@@ -44,7 +43,7 @@ class EventsView extends HTMLElement {
                         <span>Precio</span>
                         <span>Acciones</span>
                     </li>
-                    ${eventos.length ? eventos.map((evento) => this.filaEvento(evento, categorias)).join("") : `<li class="empty-state">No se encontraron eventos.</li>`}
+                    ${eventos.length ? eventos.map((evento) => this.filaEvento(evento, categorias, ciudades)).join("") : `<li class="empty-state">No se encontraron eventos.</li>`}
                 </ul>
             </div>
         </div>
@@ -61,7 +60,7 @@ class EventsView extends HTMLElement {
                 <p class="icon">🏙️</p>
                 <div class="performance-text">
                     <p>CIUDADES ACTIVAS</p>
-                    <p>${new Set(getEvents().map((evento) => evento.ciudad)).size}</p>
+                    <p>${new Set(getEvents().map((evento) => evento.ciudadId)).size}</p>
                 </div>
             </div>
             <div class="performance-stats">
@@ -76,15 +75,16 @@ class EventsView extends HTMLElement {
         this.initializeEvents();
     }
 
-    filaEvento(evento, categorias) {
+    filaEvento(evento, categorias, ciudades) {
         const categoria = categorias.find((item) => item.id === evento.categoriaId);
+        const ciudad = ciudades.find((item) => item.id === evento.ciudadId);
 
         return `
         <li data-id="${evento.id}">
             <span data-label="Código">${evento.codigo}</span>
             <span data-label="Nombre">${evento.nombre}</span>
             <span data-label="Categoría">${categoria ? categoria.nombre : "Sin categoría"}</span>
-            <span data-label="Ciudad">${evento.ciudad}</span>
+            <span data-label="Ciudad">${ciudad ? ciudad.nombre : "Sin ciudad"}</span>
             <span data-label="Fecha">${evento.fecha} ${evento.hora}</span>
             <span data-label="Precio">${this.formatoMoneda(evento.precio)}</span>
             <span data-label="Acciones" class="list-actions">
@@ -123,9 +123,15 @@ class EventsView extends HTMLElement {
     abrirFormulario(evento = null) {
         const esEdicion = Boolean(evento);
         const categorias = getCategories();
+        const ciudades = getCities();
 
         if (categorias.length === 0) {
             showToast("Primero debes crear una categoría", "error");
+            return;
+        }
+
+        if (ciudades.length === 0) {
+            showToast("Primero debes crear una ciudad", "error");
             return;
         }
 
@@ -161,7 +167,7 @@ class EventsView extends HTMLElement {
             <label>
                 Ciudad
                 <select id="event-city" required>
-                    ${CIUDADES.map((ciudad) => `<option value="${ciudad}" ${esEdicion && evento.ciudad === ciudad ? "selected" : ""}>${ciudad}</option>`).join("")}
+                    ${ciudades.map((ciudad) => `<option value="${ciudad.id}" ${esEdicion && evento.ciudadId === ciudad.id ? "selected" : ""}>${ciudad.nombre}</option>`).join("")}
                 </select>
             </label>
             <label>
@@ -185,7 +191,7 @@ class EventsView extends HTMLElement {
                 precio: Number(document.querySelector("#event-price").value),
                 fecha: document.querySelector("#event-date").value,
                 hora: document.querySelector("#event-time").value,
-                ciudad: document.querySelector("#event-city").value,
+                ciudadId: Number(document.querySelector("#event-city").value),
                 imagen: document.querySelector("#event-image").value.trim(),
                 descripcion: document.querySelector("#event-description").value.trim()
             };
