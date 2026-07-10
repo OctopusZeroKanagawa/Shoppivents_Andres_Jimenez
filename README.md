@@ -84,6 +84,10 @@ Estilos con enfoque **mobile first** y tres breakpoints (600px, 900px, 1200px). 
 
 ![Admin](capturas/admin.png)
 
+### Modulo de Ciudades
+
+![Ciudades](capturas/ciudades.png)
+
 ## Instalación y ejecución
 
 1. Clonar el repositorio.
