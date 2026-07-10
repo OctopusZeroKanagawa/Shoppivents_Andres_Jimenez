@@ -4,11 +4,6 @@ Plataforma web de venta de entradas para eventos y conciertos. Permite que un ad
 
 Construida con **HTML + CSS + JavaScript puro**, sin frameworks. Toda la información se conserva en el navegador usando **localStorage**.
 
-## Integrantes
-
-- Jhorman Fabian Peñaloza Sierra — Front de Administración (login, dashboard, categorías, eventos, ventas) e integración
-- Andrés Jiménez — Front de Eventos para Clientes (vista principal, catálogo, detalle, carrito)
-
 ## Funcionalidades
 
 ### Front de Administración
@@ -16,7 +11,8 @@ Construida con **HTML + CSS + JavaScript puro**, sin frameworks. Toda la informa
 - **Login** con email `admin@mail.com` y contraseña `123456`. Protege el acceso a los módulos internos.
 - **Dashboard** con métricas generales de eventos, tickets, categorías y ganancias, últimas ventas y géneros más populares.
 - **Módulo de Categorías**: listar, crear, editar y eliminar categorías con nombre y descripción.
-- **Módulo de Eventos**: crear, actualizar y eliminar eventos con código, nombre, categoría, precio, fecha, hora, ciudad (Barranquilla, Bogotá, Bucaramanga, Medellín), imagen y descripción.
+- **Módulo de Ciudades**: listar, crear, editar y eliminar ciudades con código y nombre. Las ciudades registradas aquí son las que alimentan el selector de ciudad en el módulo de Eventos y en los filtros del cliente.
+- **Módulo de Eventos**: crear, actualizar y eliminar eventos con código, nombre, categoría, precio, fecha, hora, ciudad (tomada dinámicamente del módulo de Ciudades), imagen y descripción.
 - **Módulo de Ventas**: lista de ventas ordenadas de la más reciente a la más antigua, con datos del cliente, ciudad, total y una vista de detalle completo de cada pedido.
 
 ### Front de Eventos para Clientes
@@ -28,7 +24,11 @@ Construida con **HTML + CSS + JavaScript puro**, sin frameworks. Toda la informa
 
 ### Persistencia
 
-Los datos se guardan en localStorage bajo las claves `categorias`, `eventos`, `ventas`, `carrito` y `sesionAdmin`, serializando con `JSON.stringify()` y recuperando con `JSON.parse()`. El admin y el cliente comparten el mismo almacenamiento: los eventos creados en el panel aparecen en la vista pública y las compras de los clientes se ven en el módulo de ventas.
+Los datos se guardan en localStorage bajo las claves `categorias`, `ciudades`, `eventos`, `ventas`, `carrito` y `sesionAdmin`, serializando con `JSON.stringify()` y recuperando con `JSON.parse()`. El admin y el cliente comparten el mismo almacenamiento: los eventos creados en el panel aparecen en la vista pública y las compras de los clientes se ven en el módulo de ventas.
+
+Los eventos referencian su categoría y su ciudad por `id` (`categoriaId`, `ciudadId`) en vez de guardar el texto repetido — así, si se renombra una categoría o una ciudad, todos los eventos asociados reflejan el cambio automáticamente. Las ventas, en cambio, guardan el nombre de la ciudad como texto plano: es un registro histórico de cómo estaba la información en el momento exacto de la compra, y no debe cambiar si luego se edita o elimina esa ciudad.
+
+> **Nota de compatibilidad:** las versiones anteriores del proyecto guardaban la ciudad del evento como texto plano (`evento.ciudad`). Al cargar la app por primera vez tras esta actualización, `data-seed.js` detecta automáticamente esos datos antiguos, crea las ciudades correspondientes y migra los eventos al nuevo esquema por `ciudadId`, sin perder información existente en localStorage.
 
 ## Diseño
 
@@ -37,7 +37,7 @@ Sistema de diseño de estética tecnológica de alta fidelidad: paleta anclada e
 ## Estructura del proyecto
 
 ```
-Proyecto_Concierto_PenalozaJhorman-JimenezAndres/
+Shoppivents/
 ├── index.html
 ├── README.md
 ├── css/
@@ -54,13 +54,13 @@ Proyecto_Concierto_PenalozaJhorman-JimenezAndres/
     ├── handlers/      (adminHandlers, customerHandlers)
     └── views/
         ├── layouts/   (adminLayout)
-        ├── admin/     (dashboard, categories, events, sales)
+        ├── admin/     (dashboard, categories, cities, events, sales)
         └── customer/  (home, events, eventDetail)
 ```
 
 ## Web Components
 
-La interfaz reutiliza componentes personalizados definidos con `customElements.define`. Del lado del administrador: `sidebar-admin`, `admin-layout`, `app-modal`, `app-toast`, `creation-menu`, `login-modal` y las vistas `dashboard-view`, `categories-view`, `events-view` y `sales-view`. Del lado del cliente: `customer-navbar`, `event-card` y `cart-modal`, reutilizando `app-modal` y `app-toast`.
+La interfaz reutiliza componentes personalizados definidos con `customElements.define`. Del lado del administrador: `sidebar-admin`, `admin-layout`, `app-modal`, `app-toast`, `creation-menu`, `login-modal` y las vistas `dashboard-view`, `categories-view`, `cities-view`, `events-view` y `sales-view`. Del lado del cliente: `customer-navbar`, `event-card` y `cart-modal`, reutilizando `app-modal` y `app-toast`.
 
 ## Diseño responsive
 
@@ -70,19 +70,19 @@ Estilos con enfoque **mobile first** y tres breakpoints (600px, 900px, 1200px). 
 
 ### Vista principal (cliente)
 
-![Vista principal](screenshots/main.png)
+![Vista principal](capturas/principal.png)
 
 ### Catálogo de eventos
 
-![Eventos](screenshots/events.png)
+![Eventos](capturas/eventos.png)
 
 ### Carrito de compras
 
-![Carrito](screenshots/cart.png)
+![Carrito](capturas/carrito.png)
 
 ### Panel de administración
 
-![Admin](screenshots/admin.png)
+![Admin](capturas/admin.png)
 
 ## Instalación y ejecución
 
