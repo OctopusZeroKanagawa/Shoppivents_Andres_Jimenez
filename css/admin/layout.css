@@ -1,0 +1,280 @@
+.admin-view-container {
+    position: relative;
+    min-height: 100vh;
+}
+
+#sidebar-toggle {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 120;
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--primary);
+    color: white;
+    font-size: 1.3rem;
+    box-shadow: var(--shadow);
+}
+
+#sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 90;
+}
+
+#sidebar-backdrop.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#sidebar-admin {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 80vw;
+    max-width: 290px;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 4.5rem 1.35rem 2rem;
+    gap: 2.5rem;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#sidebar-admin.open {
+    transform: translateX(0);
+}
+
+#sidebar-admin h3 {
+    color: white;
+    font-size: 1.15rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-inline: 0.5rem;
+}
+
+#sidebar-admin h3::before {
+    content: "";
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 7px;
+    background: var(--gradient-accent);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.5);
+}
+
+#button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    height: 100%;
+}
+
+#admin-view-section {
+    padding: 4.5rem 1rem 2rem;
+    animation: fade-in 0.4s ease;
+}
+
+#dashboard-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+#dashboard-overview h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+#dashboard-overview p {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+#performance-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-block: 2rem;
+}
+
+#dashboard-grid-handler {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+#create-overview {
+    padding-block: 0.5rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+#create-overview h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+#create-overview p {
+    color: var(--text-muted);
+    font-size: 1rem;
+}
+
+#management-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+#filter-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+#filter-container input {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 0.7rem 1rem;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+#filter-container input:focus {
+    outline: none;
+    border-color: var(--secondary);
+    background: var(--surface);
+}
+
+#management-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+#filter-container button {
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.6rem 1.1rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text-soft);
+    border: none;
+}
+
+#management-list ul {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 600px) {
+    #performance-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #filter-container {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    #filter-container input {
+        width: 55%;
+    }
+
+    #create-overview {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        row-gap: 0.4rem;
+    }
+
+    #create-overview creation-menu {
+        grid-row: span 2;
+        justify-self: end;
+    }
+}
+
+@media (min-width: 900px) {
+    .admin-view-container {
+        display: grid;
+        grid-template-columns: 270px 1fr;
+        gap: 2rem;
+    }
+
+    #sidebar-toggle,
+    #sidebar-backdrop {
+        display: none;
+    }
+
+    #sidebar-admin {
+        position: sticky;
+        top: 0;
+        transform: none;
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        padding-block: 2rem;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    #admin-view-section {
+        padding: 2.5rem 2.5rem 2.5rem 0;
+    }
+
+    #performance-container {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+    }
+
+    #dashboard-grid-handler {
+        grid-template-columns: 2.5fr 1fr;
+        gap: 1.75rem;
+    }
+
+    #filter-container {
+        padding-inline: 1.75rem;
+    }
+
+    #filter-container input {
+        width: 32%;
+    }
+}
+
+@media (min-width: 1200px) {
+    #admin-view-section {
+        padding: 3rem 3rem 3rem 0;
+    }
+
+    #dashboard-grid-handler {
+        grid-template-columns: 3fr 1fr;
+    }
+}
